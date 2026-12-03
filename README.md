@@ -23,7 +23,7 @@ Discord's Terms of Service don't allow automated tools that use a personal accou
 1. Download **`dm-exporter-extension.zip`** from the [latest release](https://github.com/mstanfill/DiscordDMTool/releases/latest) and unzip it. You'll get a folder.
 2. In the address bar, open `chrome://extensions` (in Edge: `edge://extensions`).
 3. Turn on **Developer mode** (a switch at the top right, or bottom left in Edge).
-4. Click **Load unpacked** and choose the unzipped folder.
+4. Click **Load unpacked** and choose the unzipped folder. Pick the folder that has `manifest.json` directly inside it. If you downloaded the whole repository instead (the green **Code → Download ZIP** button), that's the **`extension`** folder inside `DiscordDMTool-main`. Choosing `DiscordDMTool-main` itself gives "Manifest file is missing or unreadable".
 5. The DM Exporter page opens. Later, open it from the extensions (puzzle piece) button in the toolbar. Pin it there for quick access.
 
 Keep the folder where it is: the browser loads the extension from it.
@@ -34,7 +34,7 @@ Firefox only installs extensions permanently after Mozilla has signed them. To t
 
 1. Unzip the download.
 2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on…**.
-3. Choose `manifest.json` in the unzipped folder.
+3. Choose `manifest.json` in the unzipped folder (in the `extension` folder, if you downloaded the whole repository).
 
 It stays until you close Firefox. When you first click Connect, Firefox asks to allow access to discord.com: allow it.
 
