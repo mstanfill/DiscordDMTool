@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "DM Exporter for Discord",
+  "short_name": "DM Exporter",
+  "version": "1.0.0",
+  "description": "Save your Discord direct messages as a web page, text, spreadsheet or JSON file. Everything stays on your computer. Not affiliated with Discord.",
+  "icons": { "16": "icons/icon16.png", "32": "icons/icon32.png", "48": "icons/icon48.png", "128": "icons/icon128.png" },
+  "action": { "default_title": "Export Discord DMs", "default_icon": { "16": "icons/icon16.png", "32": "icons/icon32.png" } },
+  "background": { "service_worker": "background.js", "scripts": ["background.js"] },
+  "permissions": ["webRequest", "storage"],
+  "host_permissions": ["https://discord.com/*", "https://cdn.discordapp.com/*", "https://media.discordapp.net/*"],
+  "browser_specific_settings": { "gecko": { "id": "dm-exporter@mstanfill.github.io", "strict_min_version": "128.0" } }
+}

@@ -1,0 +1,32 @@
+name: Test and package
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: node --test tests/*.test.mjs
+      - name: Package the extension
+        run: cd extension && zip -r ../dm-exporter-extension.zip . -x '.*'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dm-exporter-extension
+          path: dm-exporter-extension.zip
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dm-exporter-extension.zip --title "DM Exporter $GITHUB_REF_NAME" --notes "Download dm-exporter-extension.zip below, then follow the install steps in the README."

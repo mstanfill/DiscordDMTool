@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DM Exporter for Discord</title>
+  <link rel="icon" href="icons/icon32.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="page-header">
+  <div class="wrap">
+    <h1><img src="icons/icon48.png" alt="" width="36" height="36"> DM Exporter</h1>
+    <p class="lede">Save your Discord direct messages as a file you can keep, read and search.</p>
+    <p class="muted">🔒 Runs only in this browser. Your messages and login go straight between your computer and Discord. An unofficial tool, not made by or affiliated with Discord.</p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ── 1. connect ─────────────────────────────────────────────── -->
+  <section class="card" id="connect-card" aria-labelledby="connect-title">
+    <h2 id="connect-title"><span class="step">1</span> Connect to Discord</h2>
+
+    <div id="connect-form">
+      <p>To read your messages, this tool uses the login of the Discord account that's open in this browser. When you click Connect, it reloads your Discord tab (or opens one) and picks up that login.</p>
+      <div class="notice">
+        <p><strong>Before you start:</strong> Discord's terms don't allow tools that act as your account. Exporting your own messages this way is common (it's how DiscordChatExporter works), but Discord could limit or close an account that uses one. This tool only reads messages, at a gentle pace, and never sends anything.</p>
+        <label class="check"><input type="checkbox" id="risk-ok"> I understand and want to continue</label>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary big" id="connect-button">Connect to Discord</button>
+      </div>
+      <details class="help">
+        <summary>Connect with a token instead</summary>
+        <p class="hint">If Connect doesn't work, you can paste your account token. <strong>Never share it with anyone</strong>: anyone who has it can use your account. It's kept only until you close the browser.</p>
+        <form id="token-form" class="inline-form">
+          <input id="token-input" type="password" placeholder="Paste token" autocomplete="off" spellcheck="false">
+          <button type="submit">Use token</button>
+        </form>
+      </details>
+    </div>
+
+    <div id="connected" class="connected" hidden>
+      <img id="me-avatar" class="avatar" alt="" width="40" height="40">
+      <div><span class="ok">✓ Connected as</span> <strong id="me-name"></strong> <span id="me-username" class="muted"></span></div>
+      <button type="button" class="link-button" id="disconnect-button">Disconnect</button>
+    </div>
+    <p id="connect-status" class="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <!-- ── 2. pick conversations ──────────────────────────────────── -->
+  <section class="card" id="pick-card" aria-labelledby="pick-title" hidden>
+    <h2 id="pick-title"><span class="step">2</span> Choose conversations</h2>
+    <div class="list-tools">
+      <input id="filter" type="search" placeholder="Search by name" aria-label="Search conversations by name">
+      <button type="button" class="small" id="select-all">Select all</button>
+      <button type="button" class="small" id="select-none">Select none</button>
+      <button type="button" class="small" id="refresh">Refresh list</button>
+    </div>
+    <ul id="channel-list" class="channel-list" aria-label="Conversations"></ul>
+    <p id="selected-count" class="hint"></p>
+  </section>
+
+  <!-- ── 3. options ─────────────────────────────────────────────── -->
+  <section class="card" id="options-card" aria-labelledby="options-title" hidden>
+    <h2 id="options-title"><span class="step">3</span> Choose how to save them</h2>
+    <form id="export-form">
+      <fieldset class="field">
+        <legend>File type</legend>
+        <label class="choice"><input type="radio" name="format" value="html" checked> <span><strong>Web page (HTML)</strong>: looks like a chat; opens in any browser. Best for reading.</span></label>
+        <label class="choice"><input type="radio" name="format" value="txt"> <span><strong>Plain text</strong>: simple and searchable.</span></label>
+        <label class="choice"><input type="radio" name="format" value="csv"> <span><strong>Spreadsheet (CSV)</strong>: one row per message, for Excel or Google Sheets.</span></label>
+        <label class="choice"><input type="radio" name="format" value="json"> <span><strong>JSON</strong>: everything, for programs. Same layout as DiscordChatExporter.</span></label>
+      </fieldset>
+
+      <div class="row">
+        <div class="field">
+          <label for="after">From <span class="muted">(optional)</span></label>
+          <input id="after" type="date">
+        </div>
+        <div class="field">
+          <label for="before">To <span class="muted">(optional, included)</span></label>
+          <input id="before" type="date">
+        </div>
+      </div>
+
+      <label class="check"><input type="checkbox" id="with-files"> <span><strong>Also save photos, videos and files</strong> sent in the conversations. Recommended for keeping: Discord's links to them stop working after a day or so. Can make the download large.</span></label>
+
+      <div class="actions">
+        <button type="submit" class="primary big" id="export-button">Export</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ── 4. progress ────────────────────────────────────────────── -->
+  <section class="card" id="progress-card" aria-labelledby="progress-title" hidden>
+    <h2 id="progress-title"><span class="step">4</span> Exporting</h2>
+    <p id="progress-status" class="progress-status" role="status" aria-live="polite"></p>
+    <progress id="progress-bar" max="1"></progress>
+    <p id="progress-detail" class="hint"></p>
+    <div class="actions">
+      <button type="button" class="danger" id="stop-button">Stop</button>
+      <button type="button" class="primary" id="download-again" hidden>Download again</button>
+    </div>
+    <div id="result-notes"></div>
+    <details class="log-wrap">
+      <summary>Details</summary>
+      <ol id="log" class="log"></ol>
+    </details>
+  </section>
+
+  <section class="card about" aria-labelledby="about-title">
+    <h2 id="about-title">About</h2>
+    <p>Keep this tab open while exporting; long conversations can take a while because Discord limits how fast messages can be read. Exports go to your browser's Downloads folder.</p>
+    <p>Based on <a href="https://github.com/Tyrrrz/DiscordChatExporter" target="_blank" rel="noopener">DiscordChatExporter</a> by Oleksii Holub (MIT License). Source and help: <a href="https://github.com/mstanfill/DiscordDMTool" target="_blank" rel="noopener">github.com/mstanfill/DiscordDMTool</a>.</p>
+  </section>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
